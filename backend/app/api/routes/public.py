@@ -14,6 +14,7 @@ from app.api.pagination import PageParam, SizeParam, paginate
 from app.api.serializers import job_detail, job_summary, skill_out
 from app.models import Application, Category, City, Company, Job, JobSkill, SavedJob, Skill, SkillAlias, User
 from app.schemas import CategoryOut, CityOut, CompanyOut, CountItem, JobDetailOut, JobSummaryOut, Page, SkillOut
+from app.services.app_config import get_setting
 
 router = APIRouter(tags=["Công khai"])
 
@@ -82,6 +83,12 @@ def public_stats(db: DB) -> list[CountItem]:
             label="candidates", value=db.scalar(select(func.count()).select_from(User).where(User.role == "candidate")) or 0
         ),
     ]
+
+
+@router.get("/match-weights", response_model=dict[str, float])
+def match_weights(db: DB) -> dict[str, float]:
+    """Trọng số của điểm tổng hợp, để giao diện giải thích cách tính điểm."""
+    return get_setting(db, "match_weights")
 
 
 @router.get("/jobs", response_model=Page[JobSummaryOut])

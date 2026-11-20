@@ -18,8 +18,8 @@ const DEMO_PASSWORD = "Matkhau@123"
 
 export const HOME_BY_ROLE: Record<Role, string> = {
   candidate: "/viec-phu-hop",
-  employer: "/",
-  admin: "/",
+  employer: "/nha-tuyen-dung",
+  admin: "/admin",
 }
 
 export function LoginPage() {

@@ -1,4 +1,23 @@
-import { Bookmark, ChevronDown, FileText, LogOut, Menu, Moon, Send, Sparkles, Sun, UserRound, X } from "lucide-react"
+import {
+  Bookmark,
+  BriefcaseBusiness,
+  Building2,
+  ChevronDown,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Moon,
+  Plus,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  UserRound,
+  Users,
+  X,
+  type LucideIcon,
+} from "lucide-react"
 import { useState } from "react"
 import { Link, NavLink, useNavigate } from "react-router-dom"
 
@@ -13,16 +32,52 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useAuth } from "@/features/auth/auth-context"
-import { cn } from "@/lib/utils"
+import { NotificationBell } from "@/features/notifications/components/notification-bell"
+import { initials } from "@/lib/format"
+import { ROLE_LABELS } from "@/lib/labels"
 import { useTheme } from "@/lib/theme"
+import { cn } from "@/lib/utils"
 import type { Role } from "@/types/api"
 
-const MAIN_NAV = [
-  { to: "/viec-lam", label: "Việc làm" },
-  { to: "/viec-phu-hop", label: "Việc phù hợp với CV" },
-]
+type NavItem = { to: string; label: string; end?: boolean }
+type MenuItem = { to: string; label: string; icon: LucideIcon }
 
-const ROLE_LABELS: Record<Role, string> = { candidate: "Ứng viên", employer: "Nhà tuyển dụng", admin: "Quản trị viên" }
+// Menu chính theo vai trò; khách xem như ứng viên
+const MAIN_NAV: Record<Role | "guest", NavItem[]> = {
+  guest: [
+    { to: "/viec-lam", label: "Việc làm" },
+    { to: "/viec-phu-hop", label: "Việc phù hợp với CV" },
+  ],
+  candidate: [
+    { to: "/viec-lam", label: "Việc làm" },
+    { to: "/viec-phu-hop", label: "Việc phù hợp với CV" },
+  ],
+  employer: [
+    { to: "/nha-tuyen-dung", label: "Tổng quan", end: true },
+    { to: "/nha-tuyen-dung/tin", label: "Tin tuyển dụng" },
+    { to: "/nha-tuyen-dung/ung-vien", label: "Ứng viên" },
+  ],
+  admin: [
+    { to: "/viec-lam", label: "Việc làm" },
+    { to: "/admin", label: "Trang quản trị" },
+  ],
+}
+
+const USER_MENU: Record<Role, MenuItem[]> = {
+  candidate: [
+    { to: "/viec-phu-hop", label: "Việc phù hợp với CV", icon: Sparkles },
+    { to: "/cv", label: "CV của tôi", icon: FileText },
+    { to: "/ho-so-da-nop", label: "Hồ sơ đã nộp", icon: Send },
+    { to: "/viec-da-luu", label: "Việc đã lưu", icon: Bookmark },
+  ],
+  employer: [
+    { to: "/nha-tuyen-dung", label: "Tổng quan", icon: LayoutDashboard },
+    { to: "/nha-tuyen-dung/tin", label: "Tin tuyển dụng", icon: BriefcaseBusiness },
+    { to: "/nha-tuyen-dung/ung-vien", label: "Ứng viên", icon: Users },
+    { to: "/nha-tuyen-dung/cong-ty", label: "Hồ sơ công ty", icon: Building2 },
+  ],
+  admin: [{ to: "/admin", label: "Trang quản trị", icon: ShieldCheck }],
+}
 
 export function Logo({ className }: { className?: string }) {
   return (
@@ -32,44 +87,43 @@ export function Logo({ className }: { className?: string }) {
   )
 }
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/)
-  return ((parts.at(-2)?.[0] ?? "") + (parts.at(-1)?.[0] ?? "")).toUpperCase()
+export function ThemeToggle() {
+  const { theme, toggleTheme } = useTheme()
+  return (
+    <Button
+      variant="ghost"
+      size="icon-lg"
+      onClick={toggleTheme}
+      aria-label={theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
+    >
+      {theme === "dark" ? <Sun /> : <Moon />}
+    </Button>
+  )
 }
 
-function UserMenu() {
+export function UserMenu() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   if (!user) return null
+  const subtitle = user.role === "employer" && user.company ? user.company.name : ROLE_LABELS[user.role]
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="ghost" className="h-11 gap-2.5 px-2" aria-label="Menu tài khoản" />}>
         <Avatar size="lg">
           <AvatarFallback className="bg-accent text-[13px] font-semibold text-accent-foreground">{initials(user.full_name)}</AvatarFallback>
         </Avatar>
-        <span className="hidden text-left leading-tight md:block">
-          <span className="block text-sm font-semibold">{user.full_name}</span>
-          <span className="block text-xs text-muted-foreground">{ROLE_LABELS[user.role]}</span>
+        <span className="hidden max-w-44 text-left leading-tight md:block">
+          <span className="block truncate text-sm font-semibold">{user.full_name}</span>
+          <span className="block truncate text-xs text-muted-foreground">{subtitle}</span>
         </span>
         <ChevronDown className="hidden size-4 text-muted-foreground md:block" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        {user.role === "candidate" && (
-          <>
-            <DropdownMenuItem render={<Link to="/viec-phu-hop" />}>
-              <Sparkles /> Việc phù hợp với CV
-            </DropdownMenuItem>
-            <DropdownMenuItem render={<Link to="/cv" />}>
-              <FileText /> CV của tôi
-            </DropdownMenuItem>
-            <DropdownMenuItem render={<Link to="/ho-so-da-nop" />}>
-              <Send /> Hồ sơ đã nộp
-            </DropdownMenuItem>
-            <DropdownMenuItem render={<Link to="/viec-da-luu" />}>
-              <Bookmark /> Việc đã lưu
-            </DropdownMenuItem>
-          </>
-        )}
+        {USER_MENU[user.role].map((item) => (
+          <DropdownMenuItem key={item.to} render={<Link to={item.to} />}>
+            <item.icon /> {item.label}
+          </DropdownMenuItem>
+        ))}
         <DropdownMenuItem render={<Link to="/tai-khoan" />}>
           <UserRound /> Tài khoản
         </DropdownMenuItem>
@@ -89,8 +143,8 @@ function UserMenu() {
 
 export function SiteHeader() {
   const { user } = useAuth()
-  const { theme, toggleTheme } = useTheme()
   const [menuOpen, setMenuOpen] = useState(false)
+  const nav = MAIN_NAV[user?.role ?? "guest"]
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn("text-[15px] font-semibold transition-colors hover:text-primary", isActive && "text-primary")
@@ -101,24 +155,26 @@ export function SiteHeader() {
         <Logo />
 
         <nav aria-label="Điều hướng chính" className="ml-auto hidden items-center gap-7 lg:flex">
-          {MAIN_NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} className={navLinkClass}>
+          {nav.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
               {item.label}
             </NavLink>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-4">
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
-          >
-            {theme === "dark" ? <Sun /> : <Moon />}
-          </Button>
+        <div className="ml-auto flex items-center gap-1.5 lg:ml-4">
+          <ThemeToggle />
           {user ? (
-            <UserMenu />
+            <>
+              <NotificationBell />
+              {user.role === "employer" && (
+                <ButtonLink to="/nha-tuyen-dung/tin/tao-moi" className="mx-1.5 hidden h-11 px-5 font-bold uppercase xl:inline-flex">
+                  <Plus data-icon="inline-start" />
+                  Đăng tin
+                </ButtonLink>
+              )}
+              <UserMenu />
+            </>
           ) : (
             <>
               <ButtonLink to="/dang-nhap" variant="ghost" className="hidden h-10 px-3 text-[15px] font-semibold sm:inline-flex">
@@ -146,10 +202,11 @@ export function SiteHeader() {
       {menuOpen && (
         <nav id="mobile-nav" aria-label="Điều hướng chính" className="border-t bg-card px-4 py-3 lg:hidden">
           <ul className="grid gap-1">
-            {MAIN_NAV.map((item) => (
+            {nav.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
+                  end={item.end}
                   onClick={() => setMenuOpen(false)}
                   className={({ isActive }) => cn("block rounded-md px-3 py-2.5 font-semibold hover:bg-muted", isActive && "text-primary")}
                 >

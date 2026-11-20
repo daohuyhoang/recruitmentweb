@@ -181,3 +181,159 @@ export type CandidateApplication = {
   updated_at: string
   history: { from_status: ApplicationStatus | null; to_status: ApplicationStatus; note: string | null; created_at: string }[]
 }
+
+// ---------------------------------------------------------------- nhà tuyển dụng
+
+export type CompanySize = "1-10" | "11-50" | "51-200" | "201-500" | "500+"
+
+export type CompanyInput = {
+  name: string
+  tax_code: string | null
+  logo_url: string | null
+  website: string | null
+  email: string | null
+  phone: string | null
+  address: string | null
+  city_id: number | null
+  company_size: CompanySize | null
+  description: string | null
+}
+
+export type Company = CompanyInput & { id: number; slug: string; is_verified: boolean; city: City | null; open_jobs: number }
+
+export type JobSkillInput = { skill_id: number | null; name: string | null; required: boolean }
+
+export type JobInput = {
+  title: string
+  category_id: number
+  description: string
+  requirements: string
+  benefits: string | null
+  city_id: number
+  address: string | null
+  employment_type: EmploymentType
+  work_mode: WorkMode
+  experience_min_years: number
+  experience_max_years: number | null
+  education_level: EducationLevel
+  salary_min: number | null
+  salary_max: number | null
+  vacancies: number
+  deadline: string
+  skills: JobSkillInput[]
+  submit: boolean
+}
+
+export type EmployerStats = {
+  open_jobs: number
+  pending_jobs: number
+  total_applications: number
+  new_applications: number
+  interviews: number
+  applications_by_status: CountItem[]
+}
+
+export type StatusHistory = { from_status: ApplicationStatus | null; to_status: ApplicationStatus; note: string | null; created_at: string }
+
+export type MatchDetailStored = {
+  coverage: number
+  tfidf: number
+  semantic: number | null
+  criteria: number
+  // Hồ sơ cũ (dữ liệu mẫu) có thể chưa lưu danh sách kỹ năng, bấm Tính lại điểm để có
+  matched_skills?: number[]
+  missing_skills?: number[]
+}
+
+export type Applicant = {
+  id: number
+  full_name: string
+  email: string
+  phone: string | null
+  headline: string | null
+  city: string | null
+  years_of_experience: Decimal | null
+}
+
+export type EmployerApplication = {
+  id: number
+  job_id: number
+  job_title: string
+  candidate: Applicant
+  cv: { id: number; title: string; source: string; file_name: string | null }
+  status: ApplicationStatus
+  match_score: Decimal | null
+  match_detail: MatchDetailStored | null
+  cover_letter: string | null
+  employer_note: string | null
+  interview_at: string | null
+  applied_at: string
+  history: StatusHistory[]
+}
+
+// ---------------------------------------------------------------- thông báo
+
+export type Notification = {
+  id: number
+  type: string
+  title: string
+  message: string | null
+  link: string | null
+  is_read: boolean
+  created_at: string
+}
+
+// ---------------------------------------------------------------- quản trị
+
+export type AdminUser = User & { locked_reason: string | null; last_login_at: string | null }
+
+export type AdminStats = {
+  total_candidates: number
+  total_employers: number
+  pending_employers: number
+  total_jobs: number
+  pending_jobs: number
+  open_jobs: number
+  total_applications: number
+  applications_last_30_days: number
+  applications_by_day: CountItem[]
+  jobs_by_category: CountItem[]
+  top_skills: CountItem[]
+  applications_by_status: CountItem[]
+}
+
+export type AdminCategory = Omit<Category, "children"> & { sort_order: number; is_active: boolean; children: AdminCategory[] }
+
+export type CategoryInput = {
+  parent_id: number | null
+  name: string
+  description: string | null
+  icon: string | null
+  sort_order: number
+  is_active: boolean
+}
+
+export type SkillType = "hard" | "soft" | "language" | "tool"
+
+export type AdminSkill = {
+  id: number
+  name: string
+  slug: string
+  skill_type: SkillType
+  category_id: number | null
+  is_active: boolean
+  aliases: string[]
+  usage_count: number
+}
+
+export type SkillInput = { name: string; skill_type: SkillType; category_id: number | null; is_active: boolean; aliases: string[] }
+
+export type MatchWeights = Record<keyof MatchComponents, number>
+
+export type AppSettings = {
+  match_weights: MatchWeights
+  skill_weights: { required: number; preferred: number }
+  embedding_model: string
+  top_k: number
+  cv_rules: { required_sections: string[]; min_experience_words: number; cliches: string[] }
+}

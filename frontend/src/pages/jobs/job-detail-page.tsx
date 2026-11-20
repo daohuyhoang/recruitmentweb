@@ -1,6 +1,6 @@
 import { Bookmark, BookmarkCheck, CircleCheck, Send, Sparkles } from "lucide-react"
 import { useState, type ReactNode } from "react"
-import { useLocation, useNavigate, useParams } from "react-router-dom"
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
 
 import { ButtonLink } from "@/components/common/button-link"
@@ -248,7 +248,9 @@ export function JobDetailPage() {
           </Card>
           <Card className="gap-0 p-5">
             <p className="text-[13px] font-semibold text-muted-foreground">Nhà tuyển dụng</p>
-            <p className="mt-1 font-heading text-lg font-bold">{job.company.name}</p>
+            <Link to={`/cong-ty/${job.company.id}`} className="mt-1 font-heading text-lg font-bold hover:text-primary">
+              {job.company.name}
+            </Link>
             {job.company.is_verified && (
               <Badge variant="success" className="mt-2">
                 <CircleCheck /> Đã xác thực

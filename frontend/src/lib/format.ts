@@ -85,3 +85,25 @@ export function toBulletLines(text: string | null | undefined): string[] {
     .map((line) => line.replace(/^\s*[-•*]\s*/, "").trim())
     .filter(Boolean)
 }
+
+/** "Nguyễn Văn An" -> "VA": chữ viết tắt trên avatar */
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/)
+  return ((parts.at(-2)?.[0] ?? "") + (parts.at(-1)?.[0] ?? "")).toUpperCase()
+}
+
+/** Giá trị cho ô datetime-local từ chuỗi ISO, theo giờ máy */
+export function toDateTimeInput(iso: string | null | undefined): string {
+  if (!iso) return ""
+  const d = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+/** Ngày hôm nay dạng yyyy-mm-dd theo giờ máy, dùng làm giá trị tối thiểu cho ô chọn ngày */
+export function todayInput(offsetDays = 0): string {
+  const d = new Date()
+  d.setDate(d.getDate() + offsetDays)
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}

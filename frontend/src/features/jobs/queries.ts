@@ -7,6 +7,7 @@ export type JobFilters = {
   q?: string
   category_id?: number
   city_id?: number
+  company_id?: number
   employment_type?: string
   work_mode?: string
   salary_min?: number

@@ -1,4 +1,17 @@
-import type { ApplicationStatus, CvSectionState, EducationLevel, EmploymentType, Gender, IssueSeverity, WorkMode } from "@/types/api"
+import type {
+  ApplicationStatus,
+  CompanySize,
+  CvSectionState,
+  EducationLevel,
+  EmploymentType,
+  Gender,
+  IssueSeverity,
+  JobStatus,
+  Role,
+  SkillType,
+  UserStatus,
+  WorkMode,
+} from "@/types/api"
 
 export const GENDER_LABELS: Record<Gender, string> = { male: "Nam", female: "Nữ", other: "Khác" }
 
@@ -62,4 +75,35 @@ export const CRITERIA_LABELS: Record<string, string> = {
   education: "Học vấn",
   location: "Địa điểm",
   salary: "Mức lương",
+}
+
+export const ROLE_LABELS: Record<Role, string> = { candidate: "Ứng viên", employer: "Nhà tuyển dụng", admin: "Quản trị viên" }
+
+export const USER_STATUS: Record<UserStatus, { label: string; variant: "success" | "warning" | "danger" }> = {
+  active: { label: "Đang hoạt động", variant: "success" },
+  pending: { label: "Chờ duyệt", variant: "warning" },
+  locked: { label: "Đã khóa", variant: "danger" },
+}
+
+export const JOB_STATUS: Record<JobStatus, { label: string; variant: "secondary" | "info" | "warning" | "success" | "danger" }> = {
+  draft: { label: "Bản nháp", variant: "secondary" },
+  pending: { label: "Chờ duyệt", variant: "warning" },
+  approved: { label: "Đang hiển thị", variant: "success" },
+  rejected: { label: "Bị từ chối", variant: "danger" },
+  closed: { label: "Đã đóng", variant: "secondary" },
+}
+
+export const COMPANY_SIZE_LABELS: Record<CompanySize, string> = {
+  "1-10": "1–10 nhân viên",
+  "11-50": "11–50 nhân viên",
+  "51-200": "51–200 nhân viên",
+  "201-500": "201–500 nhân viên",
+  "500+": "Trên 500 nhân viên",
+}
+
+export const SKILL_TYPE_LABELS: Record<SkillType, string> = {
+  hard: "Chuyên môn",
+  soft: "Kỹ năng mềm",
+  language: "Ngoại ngữ",
+  tool: "Công cụ",
 }

@@ -153,7 +153,8 @@ def list_jobs(
     q: str | None = None,
 ) -> Page[JobDetailOut]:
     stmt = select(Job).options(*job_load_options()).order_by(Job.updated_at.desc())
-    if status_:
+    # "all" = mọi trạng thái
+    if status_ and status_ != "all":
         stmt = stmt.where(Job.status == status_)
     if q and q.strip():
         stmt = stmt.where(Job.title.like(f"%{q.strip()}%"))

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useParams, useSearchParams } from "react-router-dom"
 
 import { ButtonLink } from "@/components/common/button-link"
 import { Pager } from "@/components/common/pager"
@@ -25,9 +25,17 @@ const STATUS_OPTIONS = [
 
 export function ApplicationsPage() {
   const [params] = useSearchParams()
+  // Link trong thông báo có dạng /ho-so-da-nop/:id, link từ trang tin dùng ?ho-so=
+  const { id } = useParams()
   const [status, setStatus] = useState(ALL)
   const [page, setPage] = useState(1)
-  const [selectedId, setSelectedId] = useState<number | null>(Number(params.get("ho-so")) || null)
+  const [selectedId, setSelectedId] = useState<number | null>(Number(id) || Number(params.get("ho-so")) || null)
+  // Bấm thông báo khác khi đang ở trang này: chọn hồ sơ mới (cập nhật state ngay khi render, không cần effect)
+  const [routeId, setRouteId] = useState(id)
+  if (id !== routeId) {
+    setRouteId(id)
+    if (id) setSelectedId(Number(id))
+  }
   const { data, error, isLoading } = useMyApplications({
     page,
     size: PAGE_SIZE,

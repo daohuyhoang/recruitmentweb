@@ -13,7 +13,7 @@ const FOOTER_LINKS = [
   {
     title: "Dành cho nhà tuyển dụng",
     links: [
-      { to: "/nha-tuyen-dung/dang-tin", label: "Đăng tin tuyển dụng" },
+      { to: "/nha-tuyen-dung/tin/tao-moi", label: "Đăng tin tuyển dụng" },
       { to: "/nha-tuyen-dung/ung-vien", label: "Quản lý ứng viên" },
       { to: "/nha-tuyen-dung/cong-ty", label: "Hồ sơ công ty" },
     ],
