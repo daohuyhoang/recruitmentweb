@@ -166,19 +166,131 @@ Mở http://localhost:5173 để dùng website. Nhấn `Ctrl + C` trong từng c
 
 Lần đầu tính điểm so khớp, backend tải model Sentence-BERT nên có thể mất vài phút. Các lần sau không phải tải lại.
 
-## 7. Kiểm tra
+### Chạy nhanh trên macOS (đã cài xong bước 1 đến 5)
 
-Tất cả tài khoản mẫu có chung mật khẩu `Matkhau@123`.
+Những lần sau chỉ cần làm như sau. Mở Terminal tại thư mục gốc dự án.
 
-| Vai trò | Email | Dùng để thử |
-|---|---|---|
-| Ứng viên | `an.nguyen@khopviec.vn` | Frontend, CV tốt, đã có 3 hồ sơ ứng tuyển |
-| Ứng viên | `binh.tran@khopviec.vn` | Kế toán |
-| Ứng viên | `chau.le@khopviec.vn` | CV viết chung chung, hợp để thử gợi ý sửa CV |
-| Nhà tuyển dụng | `tuyendung01@khopviec.vn` | Công ty CP Công nghệ Sao Mai, có tin đang hiển thị và hồ sơ |
-| Nhà tuyển dụng | `tuyendung04@khopviec.vn`, `tuyendung05@khopviec.vn` | Có hồ sơ mới nộp, hợp để thử mời phỏng vấn, nhận, từ chối |
-| Nhà tuyển dụng chờ duyệt | `tuyendung14@khopviec.vn` | Thấy thông báo chờ duyệt, chưa đăng tin được |
-| Quản trị viên | `admin@khopviec.vn` | Trang quản trị |
+**Bước 1. Bật MySQL** nếu chưa chạy (chạy lại cũng không sao):
+
+```bash
+brew services start mysql@8.4
+```
+
+**Bước 2. Chạy backend** ở Terminal thứ nhất:
+
+```bash
+cd backend
+.venv/bin/uvicorn app.main:app --reload
+```
+
+Thấy dòng `Uvicorn running on http://127.0.0.1:8000` là được. Giữ nguyên cửa sổ này.
+
+**Bước 3. Chạy frontend** ở Terminal thứ hai (nhấn `Cmd + T` để mở tab mới, rồi `cd` về thư mục gốc dự án):
+
+```bash
+cd frontend
+npm run dev
+```
+
+Thấy dòng `Local: http://localhost:5173/` là được.
+
+**Bước 4.** Mở http://localhost:5173 bằng trình duyệt rồi đăng nhập như ở bước 7.
+
+**Dừng chương trình:** nhấn `Ctrl + C` ở từng Terminal. MySQL vẫn chạy nền; muốn tắt thì chạy `brew services stop mysql@8.4`.
+
+Trước khi chạy, kiểm tra nhanh 3 điều sau:
+
+- File `backend/.env` đã có `DATABASE_URL` đúng mật khẩu MySQL (bước 4).
+- Database `recruitment` đã được nạp dữ liệu mẫu (bước 3).
+- Thư mục `backend/.venv` và `frontend/node_modules` đã có.
+
+## 7. Đăng nhập và kiểm thử theo vai trò
+
+### Cách đăng nhập
+
+1. Mở http://localhost:5173/dang-nhap, hoặc bấm **Đăng nhập** ở góc phải đầu trang.
+2. Nhập email trong bảng dưới. **Mọi tài khoản mẫu có chung mật khẩu `Matkhau@123`**: chữ M viết hoa, có ký tự `@`, kết thúc bằng `123`.
+3. Bấm **Đăng nhập**. Hệ thống tự chuyển tới trang chính của vai trò đó.
+4. Muốn đổi sang vai trò khác thì bấm vào tên ở góc phải đầu trang, chọn **Đăng xuất**, rồi đăng nhập bằng tài khoản khác. Cách nhanh hơn để thử nhiều vai trò cùng lúc: mở thêm một cửa sổ ẩn danh (`Cmd + Shift + N` trên Chrome) và đăng nhập tài khoản thứ hai ở đó.
+
+| Vai trò | Email | Mật khẩu | Sau khi đăng nhập vào | Dùng để thử |
+|---|---|---|---|---|
+| Quản trị viên | `admin@khopviec.vn` | `Matkhau@123` | `/admin` | Toàn bộ trang quản trị. Có sẵn 2 tin chờ duyệt và 1 nhà tuyển dụng chờ duyệt |
+| Nhà tuyển dụng | `tuyendung01@khopviec.vn` | `Matkhau@123` | `/nha-tuyen-dung` | Công ty CP Công nghệ Sao Mai. Có tin đang hiển thị, hồ sơ ứng viên và 1 tin nháp |
+| Nhà tuyển dụng | `tuyendung04@khopviec.vn`, `tuyendung05@khopviec.vn` | `Matkhau@123` | `/nha-tuyen-dung` | Có hồ sơ mới nộp, hợp để thử mời phỏng vấn, nhận hoặc từ chối |
+| Nhà tuyển dụng | `tuyendung02@` đến `tuyendung13@khopviec.vn` | `Matkhau@123` | `/nha-tuyen-dung` | Các công ty mẫu khác, đã được duyệt |
+| Nhà tuyển dụng chờ duyệt | `tuyendung14@khopviec.vn` | `Matkhau@123` | `/nha-tuyen-dung` | Thấy thông báo chờ duyệt, chưa đăng tin được |
+| Ứng viên | `an.nguyen@khopviec.vn` | `Matkhau@123` | `/viec-phu-hop` | CV Frontend tốt, đã có 3 hồ sơ ứng tuyển |
+| Ứng viên | `binh.tran@khopviec.vn` | `Matkhau@123` | `/viec-phu-hop` | CV Kế toán |
+| Ứng viên | `chau.le@khopviec.vn` | `Matkhau@123` | `/viec-phu-hop` | CV viết chung chung, hợp để thử gợi ý sửa CV |
+
+**Tạo tài khoản mới:** vào http://localhost:5173/dang-ky và chọn vai trò. Mật khẩu cần ít nhất 8 ký tự.
+
+- **Ứng viên mới** dùng được ngay.
+- **Nhà tuyển dụng mới** phải nhập tên công ty và phải chờ quản trị viên duyệt mới được đăng tin. Quản trị viên nhận thông báo ở chuông, rồi duyệt trong http://localhost:5173/admin/tai-khoan.
+- **Không đăng ký được tài khoản quản trị viên.** Chỉ dùng `admin@khopviec.vn` có sẵn.
+
+**Quên hoặc lỡ đổi mật khẩu tài khoản mẫu:** nạp lại dữ liệu mẫu như ở bước 8; mọi mật khẩu sẽ trở về `Matkhau@123`. Chỉ ứng viên có chỗ đổi mật khẩu trên giao diện, tại trang Tài khoản.
+
+**Đăng nhập báo "Email hoặc mật khẩu không đúng":** kiểm tra chữ M viết hoa trong mật khẩu, và chắc chắn đã nạp `seed.sql`. Nếu báo "Tài khoản đã bị khóa", đăng nhập admin rồi mở khóa ở trang Tài khoản.
+
+### Kiểm thử phía quản trị viên
+
+Đăng nhập `admin@khopviec.vn` / `Matkhau@123`.
+
+1. **Thống kê** (http://localhost:5173/admin): xem số người dùng, số tin, số hồ sơ và các biểu đồ.
+2. **Duyệt tin** (http://localhost:5173/admin/tin):
+   - Có sẵn 2 tin chờ duyệt: "Thực tập sinh Marketing" và "Senior .NET Developer".
+   - Bấm **Duyệt tin** cho một tin.
+   - Bấm **Từ chối** cho tin còn lại; hệ thống bắt buộc nhập lý do.
+3. **Tài khoản** (http://localhost:5173/admin/tai-khoan):
+   - Duyệt nhà tuyển dụng `tuyendung14`.
+   - Thử **Khóa tài khoản** một ứng viên; hệ thống bắt buộc nhập lý do. Sau đó đăng nhập bằng ứng viên đó để thấy thông báo bị khóa.
+   - Bấm **Mở khóa** để mở lại tài khoản vừa khóa.
+4. **Ngành nghề** (http://localhost:5173/admin/nganh-nghe) và **Từ điển kỹ năng** (http://localhost:5173/admin/ky-nang): thêm, sửa, ẩn; thêm từ đồng nghĩa cho kỹ năng. Kỹ năng đang được dùng thì không xóa được, chỉ tắt được.
+5. **Cấu hình so khớp** (http://localhost:5173/admin/cau-hinh):
+   - Đổi trọng số 4 thành phần điểm; tổng phải bằng 100%, nếu không hệ thống sẽ báo lỗi.
+   - Đổi xong, đăng nhập ứng viên để thấy điểm thay đổi.
+
+### Kiểm thử phía nhà tuyển dụng
+
+Đăng nhập `tuyendung01@khopviec.vn` / `Matkhau@123`.
+
+1. **Tổng quan** (http://localhost:5173/nha-tuyen-dung): xem số tin, hồ sơ mới và lịch phỏng vấn.
+2. **Đăng tin** (http://localhost:5173/nha-tuyen-dung/tin/tao-moi):
+   - Điền thông tin và chọn kỹ năng yêu cầu, đánh dấu **bắt buộc** hoặc **ưu tiên**.
+   - Bấm gửi duyệt; tin sẽ ở trạng thái **Chờ duyệt**.
+   - Đăng nhập admin để duyệt tin, sau đó tin mới hiện ở trang Tìm việc.
+3. **Ứng viên** (http://localhost:5173/nha-tuyen-dung/ung-vien):
+   - Hồ sơ được **xếp hạng theo điểm phù hợp với CV** và đánh số 01, 02, 03…
+   - Lọc theo tin, trạng thái hoặc điểm tối thiểu.
+   - Bấm vào một hồ sơ để xem điểm 4 thành phần, kỹ năng đã có và còn thiếu.
+   - Bấm **Xem CV**, **Mời phỏng vấn** (phải chọn ngày giờ), **Nhận ứng viên** hoặc **Từ chối**.
+   - Lưu ghi chú nội bộ.
+4. **Tính lại điểm**: sửa kỹ năng yêu cầu của một tin, rồi bấm **Tính lại điểm** ở trang Ứng viên của tin đó.
+5. **Tài khoản chờ duyệt**: đăng nhập `tuyendung14@khopviec.vn` sẽ thấy thông báo chờ duyệt và không có nút đăng tin.
+
+Muốn thấy danh sách xếp hạng có nhiều người, đăng nhập lần lượt `binh.tran` và `chau.le`, rồi cùng ứng tuyển vào tin "Frontend Developer (ReactJS)". Tin này của Công ty Sao Mai, đã có hồ sơ của `an.nguyen`. Sau đó quay lại trang Ứng viên của `tuyendung01`.
+
+### Kiểm thử phía ứng viên
+
+Đăng nhập `an.nguyen@khopviec.vn` / `Matkhau@123`.
+
+1. **Top 10 việc phù hợp** (http://localhost:5173/viec-phu-hop):
+   - Xem 10 việc xếp theo điểm.
+   - Bấm một việc để thấy điểm thành phần và kỹ năng còn thiếu.
+   - Đổi CV hoặc lọc theo địa điểm, mức lương.
+2. **Chi tiết tin** (bấm một tin ở http://localhost:5173/viec-lam):
+   - Khung "CV của bạn so với việc này" cho biết mức phù hợp.
+   - Bấm **Ứng tuyển ngay**, chọn CV, viết thư giới thiệu rồi bấm **Nộp hồ sơ**.
+3. **Đánh giá và sửa CV**: đăng nhập `chau.le@khopviec.vn`, vào http://localhost:5173/cv rồi bấm **Sửa và đánh giá**.
+   - Chọn đánh giá theo vị trí "Chuyên viên Digital Marketing".
+   - Bấm **Lưu và đánh giá CV** để xem điểm và gợi ý sửa.
+   - Sửa xong thì bấm **Lưu và xuất PDF**.
+4. **Hồ sơ đã nộp** (http://localhost:5173/ho-so-da-nop): theo dõi trạng thái hồ sơ và lịch phỏng vấn. Muốn rút hồ sơ thì bấm **Rút hồ sơ này**.
+5. **Việc đã lưu**, **Tài khoản**: lưu việc, cập nhật hồ sơ cá nhân, đổi mật khẩu.
+
+### Danh sách trang theo vai trò
 
 **Ứng viên** (đăng nhập xong vào thẳng trang Việc phù hợp):
 
